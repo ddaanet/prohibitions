@@ -1,0 +1,11 @@
+[project]
+name = "prohibitions-dev"
+version = "0.0.0"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pyyaml"]
+
+[tool.uv]
+package = false
