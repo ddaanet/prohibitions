@@ -11,5 +11,3 @@ __pycache__/
 
 /dist/plugin/
 /.mcp.json
-
-.venv/
