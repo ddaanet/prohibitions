@@ -5,7 +5,7 @@ import 'plugin-dev/gates.just'
 export PLUGIN_DEV_GATE_TOOLS := "shellcheck --version\njq --version\ngit --version\nbash --version"
 
 # Checks that run before every commit.
-precommit: check-refs check-frontmatter check-modes
+precommit: check-refs check-size check-frontmatter check-modes
     #!{{ plugin_dev_gate_prolog }}
     # The memory/ tier is a gitlink the hash cannot see, and this test reads
     # memory/ddaanet/shared-claude.md: it runs here, uncached, ahead of the
