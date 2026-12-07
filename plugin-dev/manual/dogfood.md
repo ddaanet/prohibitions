@@ -110,22 +110,38 @@ backslash, naming that path, and without `rsync` on PATH. It also refuses when
 `dist.sh paths` fails, as it does on a `dist.include` it rejects, and when a
 `dist.include` is present with no `dist.sh` beside `dogfood.sh`, since copying
 without the list would ship what it leaves out. Each refusal leaves `dist/`
-untouched. A git error listing the root or an initialised submodule stops the
-sync with git's own message, `dist/` untouched. rsync's own errors are shown as
-they come, and a failure exits non-zero. A file vanishing mid-sync, or two syncs
-colliding, fails the same way; a re-run repairs it.
+untouched.
 
-Run `just dogfood` from your own shell, not through an agent's Bash tool,
-whether or not your plugin ships a `.mcp.json`. The command sandbox masks a set
-of dotfiles in the project root, `.mcp.json` among them, and a sandboxed sync
-does not skip the masks. A character-device mask makes rsync warn
-`skipping non-regular file` and keep the copy's old `.mcp.json`, so a changed
-MCP config goes stale. A zero-byte mask is copied as an empty file, which puts
-an empty `.mcp.json` into the copy of a plugin that ships none; it stays until
-the next sync from your shell deletes it. Claude Code loads the plugin
-regardless, ignores the file and reports nothing in the session, though
-`claude plugin validate` on the copy fails on it. The shim never syncs, so a
-launch is unaffected.
+With a `dist.include` and a public `build` recipe (`just --summary` lists it; a
+`[private]` one does not count), the sync copies the working tree, uncommitted
+edits and untracked files included, to a scratch directory without `.git` or
+ignored paths, runs `just build` there with no arguments, and syncs the listed
+paths from that copy. A file the build generates is synced even where git
+ignores it, a file the build deletes leaves `dist/plugin/`, and the working tree
+gains nothing. The paths are read from your `dist.include`, not from the copy's,
+and each must exist after the build. A failing build, a justfile that does not
+parse and a missing `just` refuse the sync, `dist/plugin/` untouched. Git's
+repository-local variables are unset for the build. Without a `build`, no
+scratch copy is made and no recipe runs.
+
+A git error listing the root or an initialised submodule stops the sync with
+git's own message, `dist/` untouched. rsync's own errors are shown as they come,
+and a failure exits non-zero. A file vanishing mid-sync, or two syncs colliding,
+fails the same way; a re-run repairs it.
+
+Run `just dogfood` from your own shell, not through an agent's Bash tool: the
+recipe is deliberately not excluded from the sandbox, because the justfile it
+runs from is writable by a sandboxed command, and an excluded recipe could be
+rewritten and then run unsandboxed. This holds whether or not your plugin ships
+a `.mcp.json`. The command sandbox masks a set of dotfiles in the project root,
+`.mcp.json` among them, and a sandboxed sync does not skip the masks. A
+character-device mask makes rsync warn `skipping non-regular file` and keep the
+copy's old `.mcp.json`, so a changed MCP config goes stale. A zero-byte mask is
+copied as an empty file, which puts an empty `.mcp.json` into the copy of a
+plugin that ships none; it stays until the next sync from your shell deletes it.
+Claude Code loads the plugin regardless, ignores the file and reports nothing in
+the session, though `claude plugin validate` on the copy fails on it. The shim
+never syncs, so a launch is unaffected.
 
 #### Hooks
 
@@ -134,7 +150,11 @@ version-guard:
 
 - **Copy guard** — `PreToolUse` on `Write|Edit|NotebookEdit`. Refuses an edit
   into `dist/plugin/`, a spelling through a symlink included, and gives the
-  agent the source path to edit instead. A Bash write into the copy passes it,
+  agent the source path to edit instead. When git ignores that path in the root,
+  or the file is in the copy and not in the root, the plugin's `build` recipe
+  generates the file or its source was removed: the agent is told the path is
+  not its source and the edit belongs in what the recipe generates it from,
+  since an edit made at that path is lost. A Bash write into the copy passes it,
   and the next sync overwrites or deletes that write.
 - **Session check** — `SessionStart`. Silent when the session loads the copy and
   the copy is a directory; otherwise it prints one of four warnings:
