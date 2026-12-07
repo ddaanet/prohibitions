@@ -24,18 +24,21 @@ dotfiles).
   completes a release that landed only partially — a rejected push, a failed
   `gh` call — by probing what already happened and doing only what is missing.
   It is a no-op that says so when everything already landed. Its steps live in
-  five `release-*.sh` files beside it, which it sources; they are not run on
+  seven `release-*.sh` files beside it, which it sources; they are not run on
   their own.
 - **`dist.sh`** — the dist branch's script, used by `release.sh` and
   `dogfood.sh`. It reads `dist.include` and builds, checks, validates and
   commits the tree holding only the listed paths. Not opted in, it does nothing.
-  See [The dist branch](#the-dist-branch).
+  A plugin whose root `justfile` has a public `build` recipe has it run in a
+  copy of the commit first, and `dist.sh` sources `dist-build.sh` beside it to
+  do so; see [The dist branch](#the-dist-branch).
 - **`check-refs.sh`** — refuses a Markdown link whose target is missing, and,
   with a `dist.include`, one from a shipped file to an unshipped one. Run from
-  `precommit`; the dist build runs it again on the tree it builds. Its parser
-  lives in `check-refs-parse.sh` beside it, which it sources, as it does
-  `exempt-list.sh`, the reader of its exempt list that `check-size.sh` shares.
-  See [Reference check](#reference-check).
+  `precommit`, where a `build` recipe runs in a copy first; the dist build runs
+  it again on the tree it builds. It sources three files beside it:
+  `check-refs-parse.sh`, its parser; `exempt-list.sh`, the reader of its exempt
+  list that `check-size.sh` shares; and `dist-build.sh`, which makes that copy
+  and runs the build. See [Reference check](#reference-check).
 - **`check-version.sh`** — compares `plugin.json`'s version against the plugin's
   `marketplace.json` entry. Exposed as `just check-version` and run as a
   `release` pre-flight, so a release refuses to start on top of a previous one
@@ -49,9 +52,13 @@ dotfiles).
 - **`dogfood.sh`** — the dogfood launcher's script, with three subcommands.
   `sync` mirrors the plugin tree (only the `dist.include` paths, where the
   plugin has one), minus git-ignored paths (a submodule's own ignores included)
-  and `.git`, into `dist/plugin/`. `pre-tool` is the `PreToolUse` hook that
-  refuses edits into that copy, and `session-start` the `SessionStart` hook that
-  warns when a session does not load it. See [Dogfooding](#dogfooding).
+  and `.git`, into `dist/plugin/`; it sources `dist-build.sh` beside it, which
+  lists the ignored paths. With a `dist.include` and a public `build` recipe, it
+  runs the build in a scratch copy first and syncs what that generates, ignored
+  or not; see [Promoting changes](manual/dogfood.md#promoting-changes).
+  `pre-tool` is the `PreToolUse` hook that refuses edits into that copy, and
+  `session-start` the `SessionStart` hook that warns when a session does not
+  load it. See [Dogfooding](#dogfooding).
 - **`bin/claude`** — the dogfood shim. First on PATH, it points
   `CLAUDE_CODE_PLUGIN_DIRS` at `dist/plugin/`, appends the copy's `bin/` to
   PATH, and execs the next `claude` on PATH. It never syncs, and sets both
@@ -120,7 +127,9 @@ nothing else here does.
 2. Adds `import 'plugin-dev/release.just'` to the plugin's `justfile` (creating
    one if absent).
 3. Wires the version-guard hook and the two dogfood hooks, the `PreToolUse` copy
-   guard and the `SessionStart` check, into `.claude/settings.json`.
+   guard and the `SessionStart` check, into `.claude/settings.json`, and adds
+   `./plugin-dev` to its `sandbox.filesystem.denyWrite`, so a sandboxed command
+   cannot rewrite the hook scripts the hooks run unsandboxed.
 
 It's idempotent — re-running with everything already in place is a no-op. The
 vendored copy at `plugin-dev/install.sh` can be re-run after clone or after
@@ -179,6 +188,15 @@ without the plugin and says so.
 
 ## Updating in a plugin
 
+Once `install.sh` has added its `denyWrite` entry, the sandbox denies writes
+into `plugin-dev/`, so run `just update-plugin-dev` at the `!` prompt of an
+agent session, or in your own shell, not through the agent's Bash tool;
+sandboxed, it refuses up front. Any other sandboxed command that writes under
+`plugin-dev/` is refused too: a `git checkout`, `git merge`, `git rebase` or
+`git stash pop` that crosses a commit changing the vendored toolkit fails
+partway and can leave a half-applied checkout, so run those at the `!` prompt or
+in your own shell as well.
+
 ```sh
 just update-plugin-dev                 # newest dist tag on the remote
 just update-plugin-dev dist-vX.Y.Z     # or pin one
@@ -224,6 +242,13 @@ that makes a bare `git submodule status` fail for the whole repo. No manual
 cleanup is needed: the first pull of a `dist-` tag deletes all of it in the same
 commit.
 
+## Extra manifests
+
+A plugin that lists further JSON manifests in a root `release.manifests` has
+each release bump their `.version` with `plugin.json`'s, in the one release
+commit. Nothing changes without the file. How to opt in and what is refused is
+in [manual/release-manifests.md](manual/release-manifests.md).
+
 ## The dist branch
 
 A plugin that lists its shipped paths in a `dist.include` at its root has each
@@ -234,39 +259,10 @@ without one. How to opt in, and what each check refuses or warns about, is in
 
 ## Reference check
 
-`just check-refs` refuses a broken Markdown reference: a link, image or
-reference definition, `[text](target)`, `![alt](target)` or `[label]: target`,
-whose relative target, resolved beside the file that holds it, is not a file git
-lists (tracked, or untracked and not ignored) or a directory holding one. An
-ignored target is refused, a target above the repository root too, and the match
-is exact-case even on a case-insensitive disk. Links with a scheme, pure
-`#anchors`, root `/paths`, fenced code, inline code spans and HTML comments are
-not checked, and neither are backticked paths. It reads every Markdown file on
-disk that git does not ignore, tracked or not, apart from `plugin-dev/`, a root
-`plans/` and submodules. Wire it into the commit gate as a dependency, so it
-runs on every call, ahead of any gate guard:
-
-```just
-precommit: check-refs
-```
-
-Files under `docs/changelog/` are exempt, since a dated record's link to a file
-deleted later is still true. A `refs.exempt` at the root, one path per line with
-`#` comments and an optional ` # reason` after a path, replaces that default; an
-empty one exempts nothing. `plans/` is never read, like `plugin-dev/`, whatever
-`refs.exempt` says.
-
-With a `dist.include`, a link from a shipped file must also reach a shipped file
-that exists, exempt or not: the `dist` tree holds only the listed paths, and
-anything else dangles there. List the target in `dist.include`, or drop the
-link. `dist.sh` checks the tree it builds from the release commit as well, and
-the two differ in one case: a link to an untracked file passes `precommit`,
-which lets you link a file before adding it, and the release refuses it until it
-is committed. `plugin-dev/check-refs.sh --shipped <path>...` checks against the
-given paths instead of `dist.include`.
-
-Each broken reference is one line on stderr, `docs/a.md:12: target — reason`,
-and the exit is 1. A pass prints one line with the counts.
+Optional. `just check-refs` refuses a Markdown link whose target is missing.
+Wire it into the commit gate as a dependency, `precommit: check-refs`. What it
+reads, the exemptions, the `dist.include` rule and the report are in
+[manual/check-refs.md](manual/check-refs.md).
 
 ## Gate sentinels
 
@@ -337,13 +333,19 @@ the launcher shipped takes the steps in `plugin-dev/migrations/v0.9.0.md`.
   to make, and the one the version-guard hook refuses from an agent. Passing a
   bump on a first release is refused. Afterwards the last-released rule above
   applies as normal.
-- An agent issues `just release` and `just resume-release` **bare**: alone in
-  the Bash call, with no `cd … &&` prefix and no trailing `; echo`. Both write
-  the marketplace checkout and push, which the command sandbox blocks, so list
+- An agent issues `cd <repository root> && just release …`, and
+  `just resume-release` the same way, with nothing else in the call and no
+  trailing `; echo`. A subagent has no working directory of its own, even in a
+  worktree of its own: without the `cd`, its call runs in whichever repository
+  the main session is in at that moment, and releases that one. Both recipes
+  write the marketplace checkout and push, so they run unsandboxed: list
   `"just release *"` and `"just resume-release *"` in
-  `sandbox.excludedCommands`. A compound call is not covered by the entry and
-  stays sandboxed, and under auto mode the `dangerouslyDisableSandbox` flag gets
-  the call denied.
+  `sandbox.excludedCommands`, which runs them so for an agent that does not ask
+  for it. The entry still applies to the prefixed call when the path is
+  absolute, unquoted and the current directory; any other compound call is not
+  covered and stays sandboxed, and under auto mode the
+  `dangerouslyDisableSandbox` flag gets the call denied. A repository root
+  containing a space cannot be written unquoted: release it from the `!` prompt.
 - Default branch is auto-detected from `origin/HEAD`; recipes don't hardcode
   `main`. A release runs from that branch or from `dev`, never changes branch,
   and publishes the release commit to the default branch, never the `dev`

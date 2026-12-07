@@ -34,7 +34,9 @@ set -euo pipefail
 # own directory: release-preflight.sh (checks before any side effect),
 # release-tags.sh (release history, and the version this run publishes),
 # release-resume.sh (whether there is a release to finish),
-# release-publish.sh (commit, tag, pushes, dist, GitHub release) and
+# release-manifests.sh (the extra manifests release.manifests lists),
+# release-dist.sh (the dist opt-in, pre-flight, build step and push),
+# release-publish.sh (commit, tag, pushes, GitHub release) and
 # release-marketplace.sh (the marketplace entry). They share this shell, so the
 # `set` line at the top and the globals set here hold in all of them.
 
@@ -70,6 +72,10 @@ release_commit=""
 # set by push_target.
 push_commit=""
 remote_head=""
+# The dist commit push_dist publishes, and 1 when origin's dist already holds
+# this release's: set by prepare_dist.
+dist_commit=""
+dist_landed=0
 
 # shellcheck source=release-preflight.sh
 source "$here/release-preflight.sh"
@@ -77,6 +83,10 @@ source "$here/release-preflight.sh"
 source "$here/release-tags.sh"
 # shellcheck source=release-resume.sh
 source "$here/release-resume.sh"
+# shellcheck source=release-manifests.sh
+source "$here/release-manifests.sh"
+# shellcheck source=release-dist.sh
+source "$here/release-dist.sh"
 # shellcheck source=release-publish.sh
 source "$here/release-publish.sh"
 # shellcheck source=release-marketplace.sh
@@ -85,6 +95,8 @@ source "$here/release-marketplace.sh"
 common_preflight
 if [ "$mode" = "release" ]; then
     release_preflight
+    extra_manifests_check HEAD "$(jq -r .version "$manifest")" \
+        || die "release.manifests was refused (see release.manifests: lines above) — nothing was done"
     branch_preflight
     dist_preflight
     bump_commit_tag
@@ -92,10 +104,17 @@ if [ "$mode" = "release" ]; then
 else
     resume_preflight
     release_commit=$(git rev-parse "$tag^{commit}")
+    extra_manifests_check "$release_commit" "$V" || {
+        printf 'hint: %s names commit %s, whose release.manifests files are not all at %s; no release made it.\n' "$tag" "$(git rev-parse --short "$release_commit")" "$V" >&2
+        die "release.manifests was refused for $tag (see release.manifests: lines above) — nothing was done"
+    }
     dist_opted_in "$release_commit"
 fi
 published_tags_check
 push_target
+if [ "$dist_on" = 1 ]; then
+    prepare_dist
+fi
 move_main
 push_branch
 push_tag
