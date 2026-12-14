@@ -45,7 +45,7 @@ just update-plugin-dev dist-vX.Y.Z # pull a newer plugin-dev/ toolkit version (d
   `.claude/settings.json`) refuses direct edits to it.
 - **`plugin-dev/`** — the `claude-plugin-dev` toolkit, vendored via `git
   subtree` from `/Users/david/code/claude-plugin-dev`, pinned to a dist
-  tag — `cat plugin-dev/VERSION` for which one. Read-only: never
+  tag — `jq -r .version plugin-dev/.claude-plugin/plugin.json` for which one. Read-only: never
   hand-edit it. Changes go to the
   source repo, get tagged, then pulled in here with `just
   update-plugin-dev`.
