@@ -25,7 +25,7 @@ while [ -n "$rest" ]; do
   # directory a shell would search, because a checkout controls that one.
   if [ -z "$real" ] && [ -f "$d/claude" ] && [ -x "$d/claude" ]; then real=$d/claude; fi
 done
-[ -n "$real" ] || { echo "gitlore: real claude not found" >&2; exit 127; }
+[ -n "$real" ] || { echo "gitlore: real claude not found. A shim older than the plugin can cause this: copy scripts/install/launcher-shim from the plugin over $0" >&2; exit 127; }
 export PATH="${path#:}"
 
 # already injected upstream, by another copy in this launch or by the launch of
@@ -40,14 +40,15 @@ case "${1-}" in
   # without it. `agents` is not here: it applies `--settings` to the sessions it
   # dispatches.
   plugin|plugins|attach|logs|stop|kill|rm|respawn|daemon) exec "$real" "$@" ;;
-  # Remote Control takes `--settings` only after its verb and only as a file. One
-  # the user passes is left alone, with no redirect and so no sentinel.
-  remote-control|rc|remote|sync|bridge)
-    rc=$1
-    for a in "$@"; do
-      case "$a" in --settings|--settings=*) exec "$real" "$@" ;; esac
-    done ;;
+  remote-control|rc|remote|sync|bridge) rc=$1 ;;
 esac
+# Claude Code keeps only the last `--settings` and drops earlier ones whole, in
+# either spelling and for a path or inline JSON alike, so the redirect would not
+# survive one the user passes. That launch is left alone, with no redirect and so
+# no sentinel, and `SessionStart` warns.
+for a in "$@"; do
+  case "$a" in --settings|--settings=*) exec "$real" "$@" ;; esac
+done
 
 # in a gitlore-enabled repo? cheap git checks first, so jq only runs for actual gitlore repos
 # Redirects kept deliberately in this file: the shim wraps EVERY `claude`
