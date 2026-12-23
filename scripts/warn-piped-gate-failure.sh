@@ -12,7 +12,7 @@
 # gates: deny where the status is the verdict, warn elsewhere".
 #
 # Failure lines recognised, one per runner output format: just's
-# `error: Recipe … failed`, TAP `not ok`, a count of one or more `failed`
+# `error: recipe … failed` (either capitalisation), TAP `not ok`, a count of one or more `failed`
 # (run-bats.sh, pytest's summary), pytest's `FAILED ` lines, and a
 # `FAIL:` line or `N failure(s)` count from plain shell suites. A runner
 # with another format goes unflagged, which is silence, not a false alarm.
@@ -31,7 +31,7 @@ runner="$(piped_gate_scan "$command" | cut -f1 | head -n 1)"
 [ -n "$runner" ] || exit 0
 
 stdout="$(jq -r '.tool_response.stdout // ""' <<<"$input")"
-failure_re='^error: Recipe .* failed|^not ok |(^|[^0-9])[1-9][0-9]* failed([^A-Za-z]|$)|^FAILED |^FAIL:|(^|[^0-9])[1-9][0-9]* failures?([^A-Za-z]|$)'
+failure_re='^error: [Rr]ecipe .* failed|^not ok |(^|[^0-9])[1-9][0-9]* failed([^A-Za-z]|$)|^FAILED |^FAIL:|(^|[^0-9])[1-9][0-9]* failures?([^A-Za-z]|$)'
 line="$(grep -E "$failure_re" <<<"$stdout" | head -n 1 || true)"
 [ -n "$line" ] || exit 0
 line="${line:0:200}"

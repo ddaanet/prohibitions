@@ -53,6 +53,9 @@ check_warn() {  # $1 = label, $2 = command, $3 = stdout, $4 = expected line
 check_warn 'just recipe failure' "$piped" \
   $'ok 41 x\nerror: Recipe `test-unit` failed with exit code 1' \
   'error: Recipe `test-unit` failed with exit code 1'
+check_warn 'just recipe failure, lowercase' "$piped" \
+  $'ok 41 x\nerror: recipe `test` failed on line 2 with exit code 1' \
+  'error: recipe `test` failed on line 2 with exit code 1'
 check_warn 'TAP not ok' 'bats tests/ | tail -20' \
   $'ok 1 a\nnot ok 2 b\nok 3 c' 'not ok 2 b'
 check_warn 'run-bats.sh count' 'scripts/run-bats.sh tests/ | tail -3' \
