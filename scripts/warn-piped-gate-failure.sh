@@ -8,7 +8,7 @@
 # the first failure line back as agent-only context and tells the human in
 # one line. It never blocks: the call has already run. Backgrounded calls
 # are skipped, since their PostToolUse carries only the launch notice;
-# deny-piped-gate-status.sh refuses those. Rationale: docs/design.md, "Piped
+# deny-piped-gate-status.sh refuses those. Rationale: docs/design-sandbox.md, "Piped
 # gates: deny where the status is the verdict, warn elsewhere".
 #
 # Failure lines recognised, one per runner output format: just's

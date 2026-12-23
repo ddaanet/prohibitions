@@ -36,7 +36,7 @@
 # or abbreviated below five characters, passes; so does the ~4% of seven-char
 # shas that are all digits ((10/16)**7). Whitespace safety is not at stake —
 # no filename is ever split here. This is a cheap high-precision filter, not a
-# proof of absence. Rationale: docs/design.md.
+# proof of absence. Rationale: docs/design-edits.md.
 set -euo pipefail
 
 input="$(cat)"
@@ -53,7 +53,7 @@ file_path="$(jq -r '.tool_input.file_path // ""' <<<"$input")"
 # worktree carries .git as a gitlink *file*. The relative branch resolves
 # `.` against the hook process's cwd, which CC sets to the live session cwd —
 # the best available answer for a path the model emitted relative to it.
-# Rationale, including why not CLAUDE_PROJECT_DIR: docs/design.md,
+# Rationale, including why not CLAUDE_PROJECT_DIR: docs/design-edits.md,
 # "Tree-root anchoring by `.git` adjacency".
 case "$file_path" in
   memory/*.md) parent="." ;;

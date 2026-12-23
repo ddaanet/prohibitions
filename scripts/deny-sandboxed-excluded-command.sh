@@ -18,7 +18,7 @@
 # to sandbox, documents as sandboxed, or was never seen to exclude counts as
 # refused; a miss there is a silently sandboxed run, while an extra deny
 # costs one re-issued call.
-# Rationale: docs/design.md, "Deny any sandboxed excluded command".
+# Rationale: docs/design-sandbox.md, "Deny any sandboxed excluded command".
 #
 # Mechanical, not a shell parser. Heredoc bodies are dropped, then one
 # left-to-right scan drops quoted regions — quoted text is an argument,

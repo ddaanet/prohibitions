@@ -9,7 +9,7 @@
 # `&&` or `||`, which commits or pushes on the masked status. Those are
 # denied. A foreground pipe with nothing chained after it passes, and
 # warn-piped-gate-failure.sh flags its failure text afterwards. Rationale:
-# docs/design.md, "Piped gates: deny where the status is the verdict, warn
+# docs/design-sandbox.md, "Piped gates: deny where the status is the verdict, warn
 # elsewhere". Detection lives in lib/piped-gate.sh.
 #
 # The deny splits by audience: the reason refuses, additionalContext carries

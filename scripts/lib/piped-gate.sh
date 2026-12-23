@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # Shared detector for the piped-gate hooks, sourced by
 # deny-piped-gate-status.sh (PreToolUse) and warn-piped-gate-failure.sh
-# (PostToolUse). Rationale: docs/design.md, "Piped gates: deny where the
+# (PostToolUse). Rationale: docs/design-sandbox.md, "Piped gates: deny where the
 # status is the verdict, warn elsewhere".
 #
 # piped_gate_scan <command> prints one `<runner><TAB><after>` line per

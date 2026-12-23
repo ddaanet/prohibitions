@@ -47,7 +47,7 @@ out="$(run "Write" "$repo_root/plugin-dev-notes/file.txt")"
 # --- tree-root anchoring ---------------------------------------------------
 #
 # The segment counts only at a git tree root, tested by `.git` adjacency.
-# Rationale: docs/design.md, "Tree-root anchoring by `.git` adjacency".
+# Rationale: docs/design-edits.md, "Tree-root anchoring by `.git` adjacency".
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

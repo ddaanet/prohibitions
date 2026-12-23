@@ -28,7 +28,7 @@ file_path="$(jq -r '.tool_input.file_path // ""' <<<"$input")"
 # worktree carries .git as a gitlink *file*. The relative branch resolves
 # `.` against the hook process's cwd, which CC sets to the live session cwd —
 # the best available answer for a path the model emitted relative to it.
-# Rationale, including why not CLAUDE_PROJECT_DIR: docs/design.md,
+# Rationale, including why not CLAUDE_PROJECT_DIR: docs/design-edits.md,
 # "Tree-root anchoring by `.git` adjacency".
 case "$file_path" in
   plugin-dev/*) parent="." ;;

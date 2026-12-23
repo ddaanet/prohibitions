@@ -38,7 +38,7 @@
 #
 # Failure policy: always exit 0 and never write to stderr; a step that fails
 # drops its source or root and the hook carries on.
-# Rationale: docs/design.md, "Deny edits under a loaded plugin root in
+# Rationale: docs/design-edits.md, "Deny edits under a loaded plugin root in
 # unattended modes".
 set -euo pipefail
 

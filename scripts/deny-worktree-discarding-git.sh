@@ -14,7 +14,7 @@
 # systemMessage is the human's curt line. The ask carries no systemMessage:
 # the dialog is the human's channel, and in headless runs the reason is also
 # the agent's tool_result, so it names the paths and holds no imperative.
-# Rationale: docs/design.md, "Deny bulk discards, ask per-file restores".
+# Rationale: docs/design-commands.md, "Deny bulk discards, ask per-file restores".
 #
 # Mechanism: the command text is heredoc-stripped, split quote-aware into
 # simple commands and words by `shell_split`, and each segment is walked by

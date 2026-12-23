@@ -10,7 +10,7 @@
 # but the deny never offers it: it stages every tracked edit, a
 # half-finished sibling included. The deny splits by audience: the reason
 # only refuses, additionalContext carries the recovery to the agent, and
-# systemMessage is the human's curt line. Rationale: docs/design.md,
+# systemMessage is the human's curt line. Rationale: docs/design-commands.md,
 # "Deny, not ask, for whole-tree `git add`".
 #
 # Mechanism: the command text is heredoc-stripped, split quote-aware into
