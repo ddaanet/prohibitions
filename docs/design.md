@@ -132,7 +132,7 @@ or nothing.
   `docs/design.md` for why.
 - **`plans/`** — prospective content: the bootstrap brief and any
   future implementation plans.
-- **`docs/`** — this file and its changelog: what the project *is*, now.
+- **`docs/`** — the living design: what the project *is*, now.
 - **`manual/`** — user documentation, shipped with the plugin: the rule
   table, what each hook matches and decides.
 - **`memory/`** — the `ddaanet` shared memory tier, mounted as a
@@ -807,9 +807,3 @@ does this; the failure mode is silent, since a dropped
   adjacency parsing. Accepted where exploiting the gap needs a
   contrived command real `gh` usage wouldn't produce; flagged, not
   fixed, where it does.
-
-## History
-
-Write-time records of each change live in
-[changelog.md](changelog.md). This document states what the plugin
-*is*; the changelog states how it got there.

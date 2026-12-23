@@ -56,7 +56,6 @@ just update-plugin-dev dist-vX.Y.Z # pull a newer plugin-dev/ toolkit version (d
   that alters what it matches or decides updates its row there.
 - **`docs/design.md`** — living rationale for every design decision. States
   what the plugin *is*; update when a design choice changes.
-- **`docs/changelog.md`** — write-time record of each change, newest first.
 - **`plans/`** — prospective content only: the bootstrap brief and any
   future implementation plans. `docs/` holds what is true now.
 - **`inbox/`** — where a brief arriving from a session in *another*
