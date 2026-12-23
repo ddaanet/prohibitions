@@ -55,7 +55,9 @@ just update-plugin-dev dist-vX.Y.Z # pull a newer plugin-dev/ toolkit version (d
 - **`manual/`** — user documentation, shipped: the rule table. A hook change
   that alters what it matches or decides updates its row there.
 - **`docs/design.md`** — living rationale for every design decision. States
-  what the plugin *is*; update when a design choice changes.
+  what the plugin *is*; update when a design choice changes. Decisions are in
+  `design-commands.md` (command-text guards), `design-sandbox.md` (sandbox and
+  pipe guards) and `design-edits.md` (edit guards), beside it.
 - **`plans/`** — prospective content only: the bootstrap brief and any
   future implementation plans. `docs/` holds what is true now.
 - **`inbox/`** — where a brief arriving from a session in *another*
