@@ -45,9 +45,13 @@ esac
 # Claude Code keeps only the last `--settings` and drops earlier ones whole, in
 # either spelling and for a path or inline JSON alike, so the redirect would not
 # survive one the user passes. That launch is left alone, with no redirect and so
-# no sentinel, and `SessionStart` warns.
+# no sentinel, and `SessionStart` warns. What follows a `--` is positional, a
+# prompt that can begin with `--settings` included.
 for a in "$@"; do
-  case "$a" in --settings|--settings=*) exec "$real" "$@" ;; esac
+  case "$a" in
+    --) break ;;
+    --settings|--settings=*) exec "$real" "$@" ;;
+  esac
 done
 
 # in a gitlore-enabled repo? cheap git checks first, so jq only runs for actual gitlore repos
