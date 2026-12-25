@@ -66,6 +66,17 @@ check_warn 'pytest summary' 'pytest -q | tail -3' \
 check_warn 'pytest FAILED line' 'uv run pytest | tail -20' \
   $'FAILED tests/test_x.py::test_y - assert 1 == 2\n===== 1 failed in 0.1s =====' \
   'FAILED tests/test_x.py::test_y'
+check_warn 'just recipe killed by a signal' "$piped" \
+  'error: recipe `test` was terminated on line 2 by signal 9' \
+  'error: recipe `test` was terminated on line 2 by signal 9'
+check_warn 'pytest errors-only summary' 'pytest -q | tail -1' \
+  '1 error in 0.01s' '1 error in 0.01s'
+check_warn 'pytest banner errors' 'pytest | tail -1' \
+  '========= 2 errors in 0.20s =========' '2 errors in 0.20s'
+check_warn 'pytest ERROR line, test id' 'pytest | grep test_' \
+  'ERROR test_fix.py::test_a' 'ERROR test_fix.py::test_a'
+check_warn 'pytest ERROR line, module' 'pytest | grep ERROR' \
+  'ERROR tests/test_imp.py - ImportError' 'ERROR tests/test_imp.py'
 check_warn 'shell suite count' "$piped" \
   $'FAIL: [x] was not denied\n\n3 failure(s)' 'FAIL: [x] was not denied'
 
@@ -74,6 +85,8 @@ for case in \
   "$piped"$'\t'$'ok 1 a\nall hook scenarios passed' \
   'scripts/run-bats.sh tests/ | tail -3'$'\t''bats: 1033 passed, 0 failed — full log: /tmp/x' \
   'pytest -q | tail -3'$'\t''5 passed in 0.30s' \
+  'pytest | tail -20'$'\t''ERROR root:app.py:3 logged by a passing test' \
+  "$piped"$'\t''checked: 0 errors in 0.2s' \
   'cat "$TMPDIR/log" | tail'$'\t''error: Recipe `test` failed with exit code 1' \
   'just precommit'$'\t''ok' \
   'set -o pipefail; just precommit | tail'$'\t''error: Recipe `x` failed'
