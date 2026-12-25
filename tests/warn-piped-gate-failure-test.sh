@@ -73,6 +73,10 @@ check_warn 'pytest errors-only summary' 'pytest -q | tail -1' \
   '1 error in 0.01s' '1 error in 0.01s'
 check_warn 'pytest banner errors' 'pytest | tail -1' \
   '========= 2 errors in 0.20s =========' '2 errors in 0.20s'
+check_warn 'pytest errors after other counts' 'pytest -q | tail -1' \
+  '2 passed, 1 warning, 1 error in 0.10s' '1 error in 0.10s'
+check_warn 'pytest banner errors, over a minute' 'pytest | tail -1' \
+  '=== 1 error in 61.00s (0:01:01) ===' '1 error in 61.00s'
 check_warn 'pytest ERROR line, test id' 'pytest | grep test_' \
   'ERROR test_fix.py::test_a' 'ERROR test_fix.py::test_a'
 check_warn 'pytest ERROR line, module' 'pytest | grep ERROR' \
@@ -86,6 +90,9 @@ for case in \
   'scripts/run-bats.sh tests/ | tail -3'$'\t''bats: 1033 passed, 0 failed — full log: /tmp/x' \
   'pytest -q | tail -3'$'\t''5 passed in 0.30s' \
   'pytest | tail -20'$'\t''ERROR root:app.py:3 logged by a passing test' \
+  'pytest -s | tail -20'$'\t''ERROR app.py connection refused (expected)' \
+  "$piped"$'\t''Fixed 3 errors in 0.2s' \
+  'pytest -s | tail -20'$'\t''retried after 2 errors in 5s, ok' \
   "$piped"$'\t''checked: 0 errors in 0.2s' \
   'cat "$TMPDIR/log" | tail'$'\t''error: Recipe `test` failed with exit code 1' \
   'just precommit'$'\t''ok' \
