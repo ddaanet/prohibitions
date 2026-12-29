@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 `prohibitions@ddaanet` — a Claude Code plugin, published in the `ddaanet`
-marketplace (`ddaanet/claude-plugins`), that holds hooks (PreToolUse, plus
+marketplace (`ddaanet/plugins`), that holds hooks (PreToolUse, plus
 one SessionStart check) intercepting ddaanet behavioural rules at the moment
 of action instead of carrying them as always-on prose. The rules being
 converted currently live in

@@ -48,7 +48,7 @@ See the [rule table](manual/rules.md) for what each hook matches and decides.
 ## Installing
 
 ```
-/plugin marketplace add ddaanet/claude-plugins
+/plugin marketplace add ddaanet/plugins
 /plugin install prohibitions@ddaanet
 ```
 
